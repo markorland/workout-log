@@ -4,6 +4,7 @@ import ScrollToTop from './components/ScrollToTop'
 import { isSignedIn } from './lib/pb'
 import { scrollToTop } from './lib/scroll'
 import { startSyncTriggers } from './lib/sync'
+import { keepScreenOn } from './lib/wakeLock'
 import Body from './screens/Body'
 import Lifts from './screens/Lifts'
 import Login from './screens/Login'
@@ -23,6 +24,9 @@ export default function App() {
     if (!signedIn) return
     return startSyncTriggers()
   }, [signedIn])
+
+  // Keep the screen on while the app is in use (lets go after 10 idle minutes).
+  useEffect(() => (signedIn ? keepScreenOn() : undefined), [signedIn])
 
   const go = (t: Tab) => {
     setTab(t)
