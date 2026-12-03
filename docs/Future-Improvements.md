@@ -113,7 +113,7 @@ RTF, RTF2 and RTF3 (Aug – Nov 2021, #37–60) already have percentages, even t
 - **Schedule:** every 30 minutes from 6 to 10 am (the phone's time zone) and every 4 hours the rest of the day. **Get weigh-ins** (Settings, and under Bodyweight on Body) checks right away.
 - **Setup:** see "Withings" in `deploy/pocketbase/README.md`. The NAS needed no extra network setup.
 
-## Plate breakdown when entering weights
+## ✅ Done: Plate breakdown when entering weights
 
 **Problem.** When entering a weight display the plates as confirmation that the weight was entered correctly.
 
@@ -122,7 +122,7 @@ RTF, RTF2 and RTF3 (Aug – Nov 2021, #37–60) already have percentages, even t
 ```
 Weight (lb)        Reps
 [ 137.5      ]    [ 3   ]
-Per side: 45 · 2.5 · 1 · 0.75
+Per side: 45 · 1 · 0.25
 ```
 
 - **Before you type:** the line shows the plates for the gray value (the target or last weight), so you can check it before tapping Done.
@@ -131,7 +131,7 @@ Per side: 45 · 2.5 · 1 · 0.75
 - **Barbell lifts only:** the same lifts that get plate math today. No line for dumbbell, machine or bodyweight exercises.
 - **Reuse:** the existing `platesFor()` and `fmtPlates()` in `app/src/lib/plates.ts`, with the bar and fractional plates from Settings.
 
-## Set weight from plates
+## ✅ Done: Set weight from plates
 
 **Problem.** Below the confirm buttons there should be the option to select what plates were used (on one side) and have the weight auto populate based on that. Should just use plus/minus buttons next to each plate weight.
 
@@ -139,7 +139,7 @@ Per side: 45 · 2.5 · 1 · 0.75
 
 ```
 [ 137.5 ]  [ 3 ]
-Per side: 45 · 2.5 · 1 · 0.75
+Per side: 45 · 1 · 0.25
 [Cancel] [Not done] [Done]
 ── Plates per side ──
 45    [−]  1  [+]
@@ -147,11 +147,11 @@ Per side: 45 · 2.5 · 1 · 0.75
 25    [−]  0  [+]
 10    [−]  0  [+]
 5     [−]  0  [+]
-2.5   [−]  1  [+]
+2.5   [−]  0  [+]
 1     [−]  1  [+]
-0.75  [−]  1  [+]
+0.75  [−]  0  [+]
 0.5   [−]  0  [+]
-0.25  [−]  0  [+]
+0.25  [−]  1  [+]
 ```
 
 - **Always shown, under the buttons.** The editor still opens with the keyboard up for typing. Tapping any − or + closes the keyboard, so the whole picker is visible.
@@ -163,6 +163,10 @@ Per side: 45 · 2.5 · 1 · 0.75
 - **Barbell lifts only**, the same lifts as the breakdown line.
 
 **To check when building:** whether the gym has plates the list doesn't (e.g. 15 or 55 lb). If so, add them to the standard plates, or make the plate list editable in Settings (that card currently says editing comes later).
+
+**Status (Dec 3, 2026): both done in 2.2.0.** Built as written above, in `app/src/components/SetEditor.tsx`, with the plate logic in `app/src/lib/plates.ts` (`breakdownText`, `pickerPlates`, `countsFor`, `weightFromCounts`). Two details settled while building:
+- After you type a weight the plates can't make, the next − or + starts from the nearest weight they can make. For example, 137.4 then +25 gives 187.5.
+- The editor scrolls if it's taller than the screen, but on an iPhone Pro Max size screen it all fits.
 
 ## ❌ Not possible: Disable backtap
 

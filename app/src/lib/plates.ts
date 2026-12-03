@@ -97,3 +97,41 @@ export function usesBarbell(ex: { name: string; load_type: string } | undefined)
 export function fmtPlates(perSide: number[]): string {
   return perSide.map((p) => String(p)).join(' · ')
 }
+
+// ---------------------------------------------------------------------------
+// Set editor: plate breakdown line and the plates-per-side picker
+// ---------------------------------------------------------------------------
+
+type PlateSettings = typeof DEFAULT_SETTINGS
+
+/** Plates for the picker, heaviest first. max = how many fit per side (null = no limit). */
+export function pickerPlates(settings: PlateSettings = DEFAULT_SETTINGS): { weight: number; max: number | null }[] {
+  const fractional = Object.entries(settings.fractional_plates)
+    .map(([w, n]) => ({ weight: Number(w), max: Math.floor(n / 2) }))
+    .filter((p) => p.max > 0)
+  return [...STANDARD_PLATES.map((weight) => ({ weight, max: null })), ...fractional].sort((a, b) => b.weight - a.weight)
+}
+
+/** Plate counts per side ("45" -> 2) for a weight, using the nearest weight the plates can make. */
+export function countsFor(weight: number | null, settings: PlateSettings = DEFAULT_SETTINGS): Record<string, number> {
+  const counts: Record<string, number> = {}
+  if (weight === null || weight <= settings.bar_weight_lb) return counts
+  for (const p of platesFor(weight, settings).perSide) counts[String(p)] = (counts[String(p)] ?? 0) + 1
+  return counts
+}
+
+/** Bar plus both sides. */
+export function weightFromCounts(counts: Record<string, number>, settings: PlateSettings = DEFAULT_SETTINGS): number {
+  const side = Object.entries(counts).reduce((sum, [w, n]) => sum + Number(w) * n, 0)
+  return round4(settings.bar_weight_lb + 2 * side)
+}
+
+/** The line under the weight box: plates per side, or why the weight can't be made exactly. */
+export function breakdownText(weight: number | null, settings: PlateSettings = DEFAULT_SETTINGS): string | null {
+  if (weight === null || weight < settings.bar_weight_lb - EPS) return null
+  if (Math.abs(weight - settings.bar_weight_lb) < 0.001) return `Empty bar (${settings.bar_weight_lb} lb)`
+  const p = platesFor(weight, settings)
+  const per = p.perSide.length ? `Per side: ${fmtPlates(p.perSide)}` : `Empty bar (${settings.bar_weight_lb} lb)`
+  if (Math.abs(p.diff) > 0.001) return `Can't make ${round4(weight)} lb exactly; nearest ${round4(p.total)} lb. ${per}`
+  return per
+}

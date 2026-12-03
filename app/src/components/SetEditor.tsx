@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { isLoadable, loadableNeighbors } from '../lib/plates'
+import { breakdownText, countsFor, isLoadable, loadableNeighbors, pickerPlates, weightFromCounts } from '../lib/plates'
 import { fmtLb } from '../lib/targets'
 import type { Settings } from '../lib/types'
 import { useScrollLock } from '../lib/useScrollLock'
@@ -31,6 +31,9 @@ export default function SetEditor({ title, initialWeight, initialReps, onSave, o
   const [reps, setReps] = useState('')
   const [busy, setBusy] = useState(false)
   const [warn, setWarn] = useState<{ typed: number; below: number | null; above: number | null } | null>(null)
+  // Plates per side for the picker; kept in step with the weight box both ways.
+  const [counts, setCounts] = useState<Record<string, number>>(() => (plateSettings ? countsFor(initialWeight, plateSettings) : {}))
+  const shownWeight = toNum(weight) ?? initialWeight
 
   useEffect(() => {
     // Focus without letting the browser scroll the page.
@@ -74,6 +77,7 @@ export default function SetEditor({ title, initialWeight, initialReps, onSave, o
                 onChange={(e) => {
                   setWeight(e.target.value)
                   setWarn(null)
+                  if (plateSettings) setCounts(countsFor(toNum(e.target.value) ?? initialWeight, plateSettings))
                 }}
               />
             </label>
@@ -88,6 +92,9 @@ export default function SetEditor({ title, initialWeight, initialReps, onSave, o
               />
             </label>
           </div>
+          {plateSettings && breakdownText(shownWeight, plateSettings) && (
+            <p className="plate-breakdown">{breakdownText(shownWeight, plateSettings)}</p>
+          )}
           {warn ? (
             <div className="plate-warn" role="alert">
               <b>The plates can’t make {fmtLb(warn.typed)} lb.</b>
@@ -121,8 +128,67 @@ export default function SetEditor({ title, initialWeight, initialReps, onSave, o
               Done
             </button>
           </div>
+          {plateSettings && (
+            <PlatePicker
+              counts={counts}
+              settings={plateSettings}
+              onChange={(next) => {
+                setCounts(next)
+                setWeight(fmtLb(weightFromCounts(next, plateSettings)))
+                setWarn(null)
+                weightRef.current?.blur() // close the keyboard so the whole picker shows
+              }}
+            />
+          )}
         </form>
       </div>
+    </div>
+  )
+}
+
+/** Plates on ONE side, with − and + for each; the weight box follows. */
+function PlatePicker({
+  counts,
+  settings,
+  onChange,
+}: {
+  counts: Record<string, number>
+  settings: Pick<Settings, 'bar_weight_lb' | 'fractional_plates'>
+  onChange: (next: Record<string, number>) => void
+}) {
+  const step = (w: number, delta: number) => {
+    const key = String(w)
+    const n = Math.max(0, (counts[key] ?? 0) + delta)
+    const next = { ...counts }
+    if (n) next[key] = n
+    else delete next[key]
+    onChange(next)
+  }
+  return (
+    <div className="plate-picker">
+      <div className="plate-picker-title">
+        Plates per side <span className="muted">· {fmtLb(settings.bar_weight_lb)} lb bar</span>
+      </div>
+      {pickerPlates(settings).map(({ weight: w, max }) => {
+        const n = counts[String(w)] ?? 0
+        return (
+          <div key={w} className="pp-row">
+            <span className="pp-weight">{fmtLb(w)}</span>
+            <button type="button" aria-label={`Remove a ${fmtLb(w)} lb plate`} disabled={n === 0} onClick={() => step(w, -1)}>
+              −
+            </button>
+            <span className={n ? 'pp-count on' : 'pp-count'}>{n}</span>
+            <button
+              type="button"
+              aria-label={`Add a ${fmtLb(w)} lb plate`}
+              disabled={max !== null && n >= max}
+              onClick={() => step(w, 1)}
+            >
+              +
+            </button>
+          </div>
+        )
+      })}
     </div>
   )
 }

@@ -1245,3 +1245,53 @@ select {
   flex-basis: 100%;
   margin: 0;
 }
+
+/* Set editor: plate breakdown line and plates-per-side picker */
+.sheet.dialog {
+  max-height: calc(100dvh - env(safe-area-inset-top) - 5rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.plate-breakdown {
+  margin: 0.6rem 0 0;
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+.plate-picker {
+  margin-top: 1rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--line);
+}
+.plate-picker-title {
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin-bottom: 0.4rem;
+}
+.pp-row {
+  display: grid;
+  grid-template-columns: 1fr 2.6rem 2.2rem 2.6rem;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.15rem 0;
+}
+.pp-weight {
+  font-weight: 600;
+}
+.pp-row button {
+  height: 2.4rem;
+  padding: 0;
+  font-size: 1.25rem;
+  line-height: 1;
+}
+.pp-row button:disabled {
+  opacity: 0.35;
+}
+.pp-count {
+  text-align: center;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.pp-count.on {
+  color: var(--text);
+  font-weight: 700;
+}

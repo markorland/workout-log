@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { fmtPlates, isLoadable, loadableNeighbors, platesFor } from './plates'
+import { breakdownText, countsFor, fmtPlates, isLoadable, loadableNeighbors, pickerPlates, platesFor, weightFromCounts } from './plates'
 
 describe('plate math', () => {
   it('matches the plan example: 89.5 lb = bar + 10, 10, 1, 0.75, 0.5 per side', () => {
@@ -48,5 +48,46 @@ describe('plate math', () => {
     const p = platesFor(89.6, { bar_weight_lb: 45, fractional_plates: {} })
     expect(p.total).toBe(90)
     expect(p.perSide).toEqual([10, 10, 2.5])
+  })
+})
+
+describe('set editor plates', () => {
+  it('lists standard plates without a limit and fractional plates one per side', () => {
+    expect(pickerPlates()).toEqual([
+      { weight: 45, max: null }, { weight: 35, max: null }, { weight: 25, max: null }, { weight: 10, max: null },
+      { weight: 5, max: null }, { weight: 2.5, max: null }, { weight: 1, max: 1 }, { weight: 0.75, max: 1 },
+      { weight: 0.5, max: 1 }, { weight: 0.25, max: 1 },
+    ])
+  })
+
+  it('turns a weight into counts per side and back', () => {
+    expect(countsFor(137.5)).toEqual({ '45': 1, '1': 1, '0.25': 1 })
+    expect(weightFromCounts({ '45': 1, '1': 1 })).toBe(137)
+    const c = countsFor(225)
+    expect(c).toEqual({ '45': 2 })
+    expect(weightFromCounts(c)).toBe(225)
+    expect(weightFromCounts({})).toBe(45)
+    expect(countsFor(45)).toEqual({})
+    expect(countsFor(null)).toEqual({})
+  })
+
+  it('round-trips every loadable weight from the bar to 315 lb', () => {
+    for (let w = 45; w <= 315; w += 0.5) {
+      if (!isLoadable(w)) continue
+      expect(weightFromCounts(countsFor(w))).toBe(w)
+    }
+  })
+
+  it('a weight the plates cannot make uses the nearest one', () => {
+    expect(weightFromCounts(countsFor(137.4))).toBe(137.5)
+  })
+
+  it('breakdown line', () => {
+    expect(breakdownText(null)).toBeNull()
+    expect(breakdownText(20)).toBeNull()
+    expect(breakdownText(45)).toBe('Empty bar (45 lb)')
+    expect(breakdownText(225)).toBe('Per side: 45 · 45')
+    expect(breakdownText(137.5)).toBe('Per side: 45 · 1 · 0.25')
+    expect(breakdownText(137.4)).toBe("Can't make 137.4 lb exactly; nearest 137.5 lb. Per side: 45 · 1 · 0.25")
   })
 })

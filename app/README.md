@@ -69,6 +69,7 @@ be checked against Settings → About:
 - 1.0.0 is v1: everything up to the About card (commit tagged `v1.0.0`).
 - 2.0.0 is v2: adds the Withings weight and body fat sync (tagged `v2.0.0`).
 - 2.1.0: keeps the screen on while the app is in use (tagged `v2.1.0`).
+- 2.2.0: plate breakdown and plates-per-side picker in the set editor (tagged `v2.2.0`).
 
 ## Install on the iPhone
 
