@@ -113,6 +113,18 @@ RTF, RTF2 and RTF3 (Aug – Nov 2021, #37–60) already have percentages, even t
 - **Schedule:** every 30 minutes from 6 to 10 am (the phone's time zone) and every 4 hours the rest of the day. **Get weigh-ins** (Settings, and under Bodyweight on Body) checks right away.
 - **Setup:** see "Withings" in `deploy/pocketbase/README.md`. The NAS needed no extra network setup.
 
+## Plate breakdown when entering weights
+
+**Problem.** When entering a weight display the plates as confirmation that the weight was entered correctly.
+
+## Set weight from plates
+
+**Problem.** Below the confirm buttons there should be the option to select what plates were used (on one side) and have the weight auto populate based on that. Should just use plus/minus buttons next to each plate weight.
+
+## Disable backtap
+
+**Problem.** The phone is attached to the rack via a mount so when a barbell is racked it causes the backtap to be triggered. Might not be possible for a PWA to do.
+
 ## In-app program builder and Duplicate
 
 **Deferred from Phase 6.** Supplemental programs come in by CSV upload. The plan also had:
