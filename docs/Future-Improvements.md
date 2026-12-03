@@ -117,13 +117,60 @@ RTF, RTF2 and RTF3 (Aug – Nov 2021, #37–60) already have percentages, even t
 
 **Problem.** When entering a weight display the plates as confirmation that the weight was entered correctly.
 
+**Wanted.** In the set editor (the box that opens when you tap a set), a line under the Weight and Reps fields shows the plates per side for the weight, updating as you type. It uses the same style as the line under each set in the list:
+
+```
+Weight (lb)        Reps
+[ 137.5      ]    [ 3   ]
+Per side: 45 · 2.5 · 1 · 0.75
+```
+
+- **Before you type:** the line shows the plates for the gray value (the target or last weight), so you can check it before tapping Done.
+- **Weight the plates can't make exactly:** the line says so and shows the nearest weight, e.g. "Can't make 137.4 lb exactly; nearest 137.5 lb". It sits alongside the existing "Use 137.5 lb / Keep 137.4 lb" prompt, which still appears on Done.
+- **Empty bar or less:** "Empty bar (45 lb)", or nothing for weights under the bar.
+- **Barbell lifts only:** the same lifts that get plate math today. No line for dumbbell, machine or bodyweight exercises.
+- **Reuse:** the existing `platesFor()` and `fmtPlates()` in `app/src/lib/plates.ts`, with the bar and fractional plates from Settings.
+
 ## Set weight from plates
 
 **Problem.** Below the confirm buttons there should be the option to select what plates were used (on one side) and have the weight auto populate based on that. Should just use plus/minus buttons next to each plate weight.
 
-## Disable backtap
+**Wanted.** A "Plates per side" picker under the Cancel / Not done / Done buttons, for barbell lifts. Each plate has a − and + button and a count. Changing a count fills in the weight box.
+
+```
+[ 137.5 ]  [ 3 ]
+Per side: 45 · 2.5 · 1 · 0.75
+[Cancel] [Not done] [Done]
+── Plates per side ──
+45    [−]  1  [+]
+35    [−]  0  [+]
+25    [−]  0  [+]
+10    [−]  0  [+]
+5     [−]  0  [+]
+2.5   [−]  1  [+]
+1     [−]  1  [+]
+0.75  [−]  1  [+]
+0.5   [−]  0  [+]
+0.25  [−]  0  [+]
+```
+
+- **Always shown, under the buttons.** The editor still opens with the keyboard up for typing. Tapping any − or + closes the keyboard, so the whole picker is visible.
+- **Starts from the current weight:** prefilled with the plates for the weight in the box, or the gray target/last weight, so you only adjust what changed.
+- **Stays in sync both ways:** − and + update the weight box (45 lb bar + 2 × the plates on one side). Typing a weight updates the counts to match. A typed weight the plates can't make leaves the counts at the nearest loadable weight, with the breakdown line saying so.
+- **Plates listed:** the standard plates from the plate math (45, 35, 25, 10, 5, 2.5) and the fractional plates from Settings (1, 0.75, 0.5, 0.25). The fractional pairs mean at most 1 of each per side, so + stops at 1 for those. The standard plates have no limit.
+- **Bar:** always the bar from Settings (45 lb), like the rest of the plate math.
+- **Done saves the weight in the box**, as now. The plate counts aren't stored; the weight is what gets logged.
+- **Barbell lifts only**, the same lifts as the breakdown line.
+
+**To check when building:** whether the gym has plates the list doesn't (e.g. 15 or 55 lb). If so, add them to the standard plates, or make the plate list editable in Settings (that card currently says editing comes later).
+
+## ❌ Not possible: Disable backtap
 
 **Problem.** The phone is attached to the rack via a mount so when a barbell is racked it causes the backtap to be triggered. Might not be possible for a PWA to do.
+
+**Status (Dec 3, 2026): not possible.** Back Tap is an iOS accessibility setting (Settings → Accessibility → Touch → Back Tap). No web app or App Store app can pause it, and Shortcuts has no action to change it, so it can't be switched off when the app opens.
+
+**Workaround (on the phone):** set **Double Tap** to None and keep the action on **Triple Tap** only, which racking the bar is far less likely to trigger. Or move the action to the Action Button or Control Center and turn Back Tap off.
 
 ## In-app program builder and Duplicate
 
