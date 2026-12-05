@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import { breakdownText, countsFor, fmtPlates, isLoadable, loadableNeighbors, pickerPlates, platesFor, weightFromCounts } from './plates'
+import { breakdownText, countsFor, platesFromCounts, fmtPlates, isLoadable, loadableNeighbors, pickerPlates, platesFor, weightFromCounts } from './plates'
 
 describe('plate math', () => {
-  it('matches the plan example: 89.5 lb = bar + 10, 10, 1, 0.75, 0.5 per side', () => {
+  it('matches the plan example: 89.5 lb = bar + 22.25 per side (15, 5, 1, 0.75, 0.5)', () => {
     const p = platesFor(89.5)
     expect(p.perSide.reduce((a, b) => a + b, 0)).toBe(22.25)
     expect(p.total).toBe(89.5)
     expect(p.diff).toBe(0)
-    expect(fmtPlates(p.perSide)).toBe('10 · 10 · 1 · 0.75 · 0.5')
+    expect(fmtPlates(p.perSide)).toBe('15 · 5 · 1 · 0.75 · 0.5')
   })
 
   it('uses the fewest plates', () => {
@@ -15,6 +15,8 @@ describe('plate math', () => {
     expect(platesFor(225).perSide).toEqual([45, 45])
     expect(platesFor(185).perSide).toEqual([45, 25])
     expect(platesFor(115).perSide).toEqual([35])
+    expect(platesFor(75).perSide).toEqual([15]) // 15 lb plates
+    expect(platesFor(165).perSide).toEqual([45, 15])
   })
 
   it('bar only, and below the bar', () => {
@@ -47,14 +49,14 @@ describe('plate math', () => {
   it('without fractional plates, falls back to 2.5 lb steps', () => {
     const p = platesFor(89.6, { bar_weight_lb: 45, fractional_plates: {} })
     expect(p.total).toBe(90)
-    expect(p.perSide).toEqual([10, 10, 2.5])
+    expect(p.perSide).toEqual([15, 5, 2.5])
   })
 })
 
 describe('set editor plates', () => {
   it('lists standard plates without a limit and fractional plates one per side', () => {
     expect(pickerPlates()).toEqual([
-      { weight: 45, max: null }, { weight: 35, max: null }, { weight: 25, max: null }, { weight: 10, max: null },
+      { weight: 45, max: null }, { weight: 35, max: null }, { weight: 25, max: null }, { weight: 15, max: null }, { weight: 10, max: null },
       { weight: 5, max: null }, { weight: 2.5, max: null }, { weight: 1, max: 1 }, { weight: 0.75, max: 1 },
       { weight: 0.5, max: 1 }, { weight: 0.25, max: 1 },
     ])
@@ -90,4 +92,9 @@ describe('set editor plates', () => {
     expect(breakdownText(137.5)).toBe('Per side: 45 · 1 · 0.25')
     expect(breakdownText(137.4)).toBe("Can't make 137.4 lb exactly; nearest 137.5 lb. Per side: 45 · 1 · 0.25")
   })
+})
+
+it('lists picked plates heaviest first', () => {
+  expect(platesFromCounts({ '10': 2, '25': 1, '0.5': 1 })).toEqual([25, 10, 10, 0.5])
+  expect(platesFromCounts({})).toEqual([])
 })

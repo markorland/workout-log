@@ -414,7 +414,7 @@ Every % target is a percentage of one of the base-lift maxes. The exercise's bas
 \text{target} = \text{round}\left(\frac{\text{pct}}{100} \times \text{1RM}_{\text{base}}\right)
 ```
 
-**Plates.** Standard plates (45, 35, 25, 10, 5 and 2.5 lb) are unlimited; the gym has plenty. Only the fractional plates are counted, editable in Settings. Plates go on in pairs, so a fractional plate you have 2 of can be used once per side. Until the real set is confirmed, the default is:
+**Plates.** Standard plates (45, 35, 25, 15, 10, 5 and 2.5 lb) are unlimited; the gym has plenty. Only the fractional plates are counted, editable in Settings. Plates go on in pairs, so a fractional plate you have 2 of can be used once per side. Until the real set is confirmed, the default is:
 
 | Fractional plate (lb) | 1 | 0.75 | 0.5 | 0.25 |
 | --- | --- | --- | --- | --- |

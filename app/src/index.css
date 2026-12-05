@@ -1256,6 +1256,8 @@ select {
   margin: 0.6rem 0 0;
   font-size: 0.92rem;
   font-weight: 600;
+  line-height: 1.35;
+  min-height: 1.35em; /* always one line */
 }
 .plate-picker {
   margin-top: 1rem;
@@ -1263,15 +1265,35 @@ select {
   border-top: 1px solid var(--line);
 }
 .plate-picker-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
   font-size: 0.85rem;
   font-weight: 600;
   margin-bottom: 0.4rem;
 }
+.pp-clear {
+  font-size: 0.8rem;
+  font-weight: 500;
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+}
+.pp-clear:disabled {
+  opacity: 0.35;
+}
+/* Two columns (5 lb and up | 2.5 lb and fractional) so the editor fits on one screen. */
+.pp-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 1rem;
+  align-items: start;
+}
 .pp-row {
   display: grid;
-  grid-template-columns: 1fr 2.6rem 2.2rem 2.6rem;
+  grid-template-columns: minmax(1.9rem, 1fr) 2.4rem 1.5rem 2.4rem;
   align-items: center;
-  gap: 0.4rem;
+  gap: 0.3rem;
   padding: 0.15rem 0;
 }
 .pp-weight {

@@ -126,6 +126,13 @@ export function weightFromCounts(counts: Record<string, number>, settings: Plate
   return round4(settings.bar_weight_lb + 2 * side)
 }
 
+/** Picked plates as a list for one side, heaviest first: { '25': 1, '10': 2 } -> [25, 10, 10]. */
+export function platesFromCounts(counts: Record<string, number>): number[] {
+  return Object.entries(counts)
+    .flatMap(([w, n]) => Array<number>(n).fill(Number(w)))
+    .sort((a, b) => b - a)
+}
+
 /** The line under the weight box: plates per side, or why the weight can't be made exactly. */
 export function breakdownText(weight: number | null, settings: PlateSettings = DEFAULT_SETTINGS): string | null {
   if (weight === null || weight < settings.bar_weight_lb - EPS) return null

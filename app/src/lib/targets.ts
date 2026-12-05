@@ -2,7 +2,7 @@
 import type { Lift, OneRepMax, Settings } from './types'
 
 /** Standard plates (lb). The gym has plenty, so these are unlimited. */
-export const STANDARD_PLATES = [45, 35, 25, 10, 5, 2.5]
+export const STANDARD_PLATES = [45, 35, 25, 15, 10, 5, 2.5]
 
 export const DEFAULT_SETTINGS: Pick<Settings, 'bar_weight_lb' | 'fractional_plates'> = {
   bar_weight_lb: 45,

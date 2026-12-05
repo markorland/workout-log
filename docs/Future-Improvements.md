@@ -157,12 +157,12 @@ Per side: 45 · 1 · 0.25
 - **Always shown, under the buttons.** The editor still opens with the keyboard up for typing. Tapping any − or + closes the keyboard, so the whole picker is visible.
 - **Starts from the current weight:** prefilled with the plates for the weight in the box, or the gray target/last weight, so you only adjust what changed.
 - **Stays in sync both ways:** − and + update the weight box (45 lb bar + 2 × the plates on one side). Typing a weight updates the counts to match. A typed weight the plates can't make leaves the counts at the nearest loadable weight, with the breakdown line saying so.
-- **Plates listed:** the standard plates from the plate math (45, 35, 25, 10, 5, 2.5) and the fractional plates from Settings (1, 0.75, 0.5, 0.25). The fractional pairs mean at most 1 of each per side, so + stops at 1 for those. The standard plates have no limit.
+- **Plates listed:** the standard plates from the plate math (45, 35, 25, 15, 10, 5, 2.5) and the fractional plates from Settings (1, 0.75, 0.5, 0.25). The fractional pairs mean at most 1 of each per side, so + stops at 1 for those. The standard plates have no limit.
 - **Bar:** always the bar from Settings (45 lb), like the rest of the plate math.
 - **Done saves the weight in the box**, as now. The plate counts aren't stored; the weight is what gets logged.
 - **Barbell lifts only**, the same lifts as the breakdown line.
 
-**To check when building:** whether the gym has plates the list doesn't (e.g. 15 or 55 lb). If so, add them to the standard plates, or make the plate list editable in Settings (that card currently says editing comes later).
+**To check when building:** whether the gym has plates the list doesn't (e.g. 15 or 55 lb). If so, add them to the standard plates, or make the plate list editable in Settings (that card currently says editing comes later). *Update (Dec 5, 2026): 15 lb plates added in 2.2.1, and the picker is now two columns (45 to 5 lb | 2.5 lb and the fractional plates) so the editor fits on one screen.*
 
 **Status (Dec 3, 2026): both done in 2.2.0.** Built as written above, in `app/src/components/SetEditor.tsx`, with the plate logic in `app/src/lib/plates.ts` (`breakdownText`, `pickerPlates`, `countsFor`, `weightFromCounts`). Two details settled while building:
 - After you type a weight the plates can't make, the next − or + starts from the nearest weight they can make. For example, 137.4 then +25 gives 187.5.

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { breakdownText, countsFor, isLoadable, loadableNeighbors, pickerPlates, weightFromCounts } from '../lib/plates'
+import { breakdownText, countsFor, fmtPlates, isLoadable, loadableNeighbors, pickerPlates, platesFromCounts, weightFromCounts } from '../lib/plates'
 import { fmtLb } from '../lib/targets'
 import type { Settings } from '../lib/types'
 import { useScrollLock } from '../lib/useScrollLock'
@@ -33,7 +33,19 @@ export default function SetEditor({ title, initialWeight, initialReps, onSave, o
   const [warn, setWarn] = useState<{ typed: number; below: number | null; above: number | null } | null>(null)
   // Plates per side for the picker; kept in step with the weight box both ways.
   const [counts, setCounts] = useState<Record<string, number>>(() => (plateSettings ? countsFor(initialWeight, plateSettings) : {}))
-  const shownWeight = toNum(weight) ?? initialWeight
+  // After Clear: the box is empty (gray value showing) and no plates are picked,
+  // so the breakdown line stays hidden until you type or pick plates.
+  const [cleared, setCleared] = useState(false)
+  const shownWeight = toNum(weight) ?? (cleared ? null : initialWeight)
+  // The line confirms what's on the bar: the picked plates when they make the
+  // weight shown, otherwise the plate math for the typed weight.
+  const picked = platesFromCounts(counts)
+  const breakdown =
+    plateSettings && picked.length && shownWeight !== null && Math.abs(weightFromCounts(counts, plateSettings) - shownWeight) < 0.001
+      ? `Per side: ${fmtPlates(picked)}`
+      : plateSettings
+        ? breakdownText(shownWeight, plateSettings)
+        : null
 
   useEffect(() => {
     // Focus without letting the browser scroll the page.
@@ -77,7 +89,7 @@ export default function SetEditor({ title, initialWeight, initialReps, onSave, o
                 onChange={(e) => {
                   setWeight(e.target.value)
                   setWarn(null)
-                  if (plateSettings) setCounts(countsFor(toNum(e.target.value) ?? initialWeight, plateSettings))
+                  if (plateSettings) setCounts(countsFor(toNum(e.target.value) ?? (cleared ? null : initialWeight), plateSettings))
                 }}
               />
             </label>
@@ -92,9 +104,8 @@ export default function SetEditor({ title, initialWeight, initialReps, onSave, o
               />
             </label>
           </div>
-          {plateSettings && breakdownText(shownWeight, plateSettings) && (
-            <p className="plate-breakdown">{breakdownText(shownWeight, plateSettings)}</p>
-          )}
+          {/* Always there for barbell lifts (just "Per side:" with no weight) so the editor doesn't jump. */}
+          {plateSettings && <p className="plate-breakdown">{breakdown ?? 'Per side:'}</p>}
           {warn ? (
             <div className="plate-warn" role="alert">
               <b>The plates can’t make {fmtLb(warn.typed)} lb.</b>
@@ -132,11 +143,22 @@ export default function SetEditor({ title, initialWeight, initialReps, onSave, o
             <PlatePicker
               counts={counts}
               settings={plateSettings}
+              canClear={Object.keys(counts).length > 0 || weight !== ''}
               onChange={(next) => {
+                const empty = Object.keys(next).length === 0
                 setCounts(next)
-                setWeight(fmtLb(weightFromCounts(next, plateSettings)))
+                // Last plate off: back to a blank box (gray value), like Clear, not "45".
+                setWeight(empty ? '' : fmtLb(weightFromCounts(next, plateSettings)))
+                setCleared(empty)
                 setWarn(null)
                 weightRef.current?.blur() // close the keyboard so the whole picker shows
+              }}
+              onClear={() => {
+                setCounts({})
+                setWeight('') // back to the gray value
+                setCleared(true)
+                setWarn(null)
+                weightRef.current?.blur()
               }}
             />
           )}
@@ -150,11 +172,15 @@ export default function SetEditor({ title, initialWeight, initialReps, onSave, o
 function PlatePicker({
   counts,
   settings,
+  canClear,
   onChange,
+  onClear,
 }: {
   counts: Record<string, number>
   settings: Pick<Settings, 'bar_weight_lb' | 'fractional_plates'>
+  canClear: boolean
   onChange: (next: Record<string, number>) => void
+  onClear: () => void
 }) {
   const step = (w: number, delta: number) => {
     const key = String(w)
@@ -164,31 +190,50 @@ function PlatePicker({
     else delete next[key]
     onChange(next)
   }
+  const plates = pickerPlates(settings)
   return (
     <div className="plate-picker">
       <div className="plate-picker-title">
-        Plates per side <span className="muted">· {fmtLb(settings.bar_weight_lb)} lb bar</span>
+        <span>
+          Plates per side <span className="muted">· {fmtLb(settings.bar_weight_lb)} lb bar</span>
+        </span>
+        <button
+          type="button"
+          className="pp-clear"
+          aria-label="Clear all plates and the weight"
+          disabled={!canClear}
+          onClick={onClear}
+        >
+          Clear
+        </button>
       </div>
-      {pickerPlates(settings).map(({ weight: w, max }) => {
-        const n = counts[String(w)] ?? 0
-        return (
-          <div key={w} className="pp-row">
-            <span className="pp-weight">{fmtLb(w)}</span>
-            <button type="button" aria-label={`Remove a ${fmtLb(w)} lb plate`} disabled={n === 0} onClick={() => step(w, -1)}>
-              −
-            </button>
-            <span className={n ? 'pp-count on' : 'pp-count'}>{n}</span>
-            <button
-              type="button"
-              aria-label={`Add a ${fmtLb(w)} lb plate`}
-              disabled={max !== null && n >= max}
-              onClick={() => step(w, 1)}
-            >
-              +
-            </button>
+      {/* Two columns, big plates | 2.5 lb and fractional, so the editor fits on one screen. */}
+      <div className="pp-grid">
+        {[plates.filter((p) => p.weight >= 5), plates.filter((p) => p.weight < 5)].map((col, i) => (
+          <div key={i} className="pp-col">
+            {col.map(({ weight: w, max }) => {
+              const n = counts[String(w)] ?? 0
+              return (
+                <div key={w} className="pp-row">
+                  <span className="pp-weight">{fmtLb(w)}</span>
+                  <button type="button" aria-label={`Remove a ${fmtLb(w)} lb plate`} disabled={n === 0} onClick={() => step(w, -1)}>
+                    −
+                  </button>
+                  <span className={n ? 'pp-count on' : 'pp-count'}>{n}</span>
+                  <button
+                    type="button"
+                    aria-label={`Add a ${fmtLb(w)} lb plate`}
+                    disabled={max !== null && n >= max}
+                    onClick={() => step(w, 1)}
+                  >
+                    +
+                  </button>
+                </div>
+              )
+            })}
           </div>
-        )
-      })}
+        ))}
+      </div>
     </div>
   )
 }
